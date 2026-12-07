@@ -145,6 +145,7 @@ import {
 } from '../../../types/order.types';
 import { CommentSection } from '../../comments';
 import { BankSelector } from '../../../components/common/BankSelector';
+import { isOrderStatusEditable } from '../utils/orderEditability';
 
 const formatCurrency = (value: string | number): string => {
   const numValue = typeof value === 'string' ? parseFloat(value) : value;
@@ -500,16 +501,7 @@ export const OrderDetailPage: React.FC = () => {
 
   const isAnulado = order.status === 'ANULADO';
   const annulmentAmounts = getAnnulmentAmounts(order);
-  const canEdit =
-    !isAnulado &&
-    [
-      'DRAFT',
-      'CONFIRMED',
-      'IN_PRODUCTION',
-      'READY',
-      'DELIVERED',
-      'WARRANTY',
-    ].includes(order.status);
+  const canEdit = isOrderStatusEditable(order.status);
   // Un borrador con el anticipo rechazado no se puede confirmar: el único
   // camino es registrar un abono nuevo para que Caja lo apruebe.
   const redoesRejectedAdvance =
