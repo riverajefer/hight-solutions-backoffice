@@ -278,7 +278,7 @@ function drawHeader(doc: jsPDF, y: number, logoData: string | null): number {
     align: 'right',
   });
   doc.text(
-    `Tel: ${COMPANY_INFO.phones.join(' / ')}  |  ${COMPANY_INFO.email}`,
+    `Tel: ${COMPANY_INFO.phones.join(' - ')}  |  ${COMPANY_INFO.email}`,
     rightX,
     y + 12,
     { align: 'right' },
@@ -894,7 +894,7 @@ function drawFooterOnPage(doc: jsPDF, pageIndex: number) {
     { align: 'center' },
   );
   doc.text(
-    `Tel: ${COMPANY_INFO.phones.join(' / ')}  |  ${COMPANY_INFO.email}`,
+    `Tel: ${COMPANY_INFO.phones.join(' - ')}  |  ${COMPANY_INFO.email}`,
     PDF_LAYOUT.pageWidth / 2,
     sepY + 8,
     { align: 'center' },
