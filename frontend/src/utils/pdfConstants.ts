@@ -2,7 +2,7 @@ export const COMPANY_INFO = {
   name: 'High Solutions',
   address: 'Cra 28 #10-18',
   city: 'Bogotá D.C. / Colombia',
-  phones: ['305 451 8018', '304 484 8835'],
+  phones: ['3021327839', '3044848835', '3044777605'],
   email: 'hsolutionssas@gmail.com',
 } as const;
 

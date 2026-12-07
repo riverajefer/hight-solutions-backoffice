@@ -118,7 +118,7 @@ function drawPageFooter(doc: jsPDF) {
     setTextColor(doc, PDF_COLORS.footerText);
     doc.setFont('helvetica', 'normal');
     doc.text(
-      `${COMPANY_INFO.address}, ${COMPANY_INFO.city}  |  Tel: ${COMPANY_INFO.phones.join(' / ')}`,
+      `${COMPANY_INFO.address}, ${COMPANY_INFO.city}  |  Tel: ${COMPANY_INFO.phones.join(' - ')}`,
       PDF_LAYOUT.pageWidth / 2,
       sepY + 4,
       { align: 'center' },
