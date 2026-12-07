@@ -74,7 +74,7 @@ function drawFooterOnPage(doc: jsPDF, pageIndex: number) {
   doc.setFont('helvetica', 'normal');
 
   const footerLine1 = `${COMPANY_INFO.address}, ${COMPANY_INFO.city}`;
-  const footerLine2 = `Tel: ${COMPANY_INFO.phones.join(' / ')}  |  ${COMPANY_INFO.email}`;
+  const footerLine2 = `Tel: ${COMPANY_INFO.phones.join(' - ')}  |  ${COMPANY_INFO.email}`;
   const footerLine3 = `Página ${pageIndex} de ${totalPages}`;
 
   doc.text(footerLine1, PDF_LAYOUT.pageWidth / 2, sepY + 4, { align: 'center' });
@@ -129,7 +129,7 @@ async function drawHeader(doc: jsPDF): Promise<number> {
   doc.text('Cra 28 #10-18, Bogotá D.C - Barrio Ricaurte', PDF_LAYOUT.pageWidth / 2, y, { align: 'center' });
   y += 4;
   doc.text(
-    'Tel: 305 451 8018 / 304 484 8835 / 305 4525079 | hsolutionssas@gmail.com',
+    `Tel: ${COMPANY_INFO.phones.join(' - ')} | ${COMPANY_INFO.email}`,
     PDF_LAYOUT.pageWidth / 2,
     y,
     { align: 'center' },

@@ -36,6 +36,7 @@ import { OrderStatusChip, ChangeStatusDialog, OrdersDashboardCards } from '../co
 import { ExportDialog } from '../../../components/common/ExportDialog';
 import { fetchAllPages } from '../../../utils/excelExport';
 import { ORDER_EXPORT_COLUMNS } from '../utils/orderExportColumns';
+import { isOrderStatusEditable } from '../utils/orderEditability';
 import {
   ORDER_ITEM_EXPORT_COLUMNS,
   explodeOrderItems,
@@ -572,7 +573,7 @@ export const OrdersListPage: React.FC = () => {
       width: 160,
       sortable: false,
       renderCell: (params: any) => {
-        const canEdit = !['DELIVERED'].includes(params.row.status);
+        const canEdit = isOrderStatusEditable(params.row.status);
         const canDelete = ['DRAFT'].includes(params.row.status);
 
         return (

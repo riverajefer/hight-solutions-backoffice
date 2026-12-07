@@ -132,7 +132,7 @@ export async function generateMovementReceipt(
   setTextColor(doc, PDF_COLORS.footerText);
   doc.text(`${COMPANY_INFO.address} · ${COMPANY_INFO.city}`, cx, y, { align: 'center' });
   y += 3;
-  doc.text(`Tel: ${COMPANY_INFO.phones.join(' / ')}`, cx, y, { align: 'center' });
+  doc.text(`Tel: ${COMPANY_INFO.phones.join(' - ')}`, cx, y, { align: 'center' });
   y += 4;
 
   drawDashedLine(doc, y);
