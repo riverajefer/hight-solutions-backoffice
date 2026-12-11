@@ -222,3 +222,34 @@ el frontend ofrece **solicitar co-propiedad** del cliente existente
 (`client-advisor-requests`) — que es lo que el asesor realmente busca — o crear
 igual con `?force=true`. El criterio lo comparten script y backend en
 `src/common/utils/normalize.util.ts`, para que el reporte y el formulario no discrepen.
+
+---
+
+## Fusión de áreas de producción duplicadas
+
+`merge-duplicate-production-areas.ts` fusiona un área en otra: los ítems de OP,
+cotización, OT y OG, los cargos y las máquinas pasan al área que se queda, y la
+duplicada se borra. Cada par va en su propia transacción, con auditoría en
+`audit_logs` (`model = 'ProductionArea'`, `action = 'MERGE'`).
+
+```bash
+# Simulación (no escribe)
+npx ts-node scripts/merge-duplicate-production-areas.ts --env=production \
+  --merge="Diseño|diseño" --merge="DTF Textil|dtf textil" \
+  --merge="DTF UV|dtf uv" --merge="Rigidos|rigidos"
+
+# Igual + --apply para escribir. Haz backup antes.
+```
+
+- `--merge="<se queda>|<se borra>"` usa nombres exactos y se puede repetir.
+- `--duplicates` agrega solo los pares con el mismo nombre normalizado (tildes y
+  mayúsculas). Se queda la activa y, entre activas, la de más ítems de OP; por eso
+  en producción conviene dar los pares explícitos (si no, se quedaría «diseño» en
+  minúscula).
+- Si un ítem ya tenía las dos áreas, se quita la repetida. Si el área que se queda
+  ya tiene un cargo con el mismo nombre, los usuarios y empleados pasan a ese.
+- Se niega a fusionar si el área que se queda está inactiva y la duplicada activa.
+- Es idempotente: un par ya fusionado se salta.
+
+Ojo: `dtf.service` busca las áreas «DTF UV» y «DTF Textil» por nombre. No renombres
+esas dos áreas sin revisar ese código.
