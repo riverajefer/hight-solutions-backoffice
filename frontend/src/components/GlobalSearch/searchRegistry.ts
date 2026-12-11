@@ -583,6 +583,16 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     permission: 'read_sales_by_advisor',
   },
   {
+    id: 'product-sales-dashboard',
+    label: 'Productos más vendidos',
+    subtitle: 'Ranking de productos por venta, área y asesor',
+    category: 'modulo',
+    icon: 'Leaderboard',
+    path: '/productos-mas-vendidos',
+    keywords: ['productos mas vendidos', 'mas vendidos', 'top productos', 'ranking productos', 'ventas por producto', 'pareto'],
+    permission: 'read_product_sales_dashboard',
+  },
+  {
     id: 'my-attendance',
     label: 'Mi Asistencia',
     subtitle: 'Ver mis registros de asistencia',

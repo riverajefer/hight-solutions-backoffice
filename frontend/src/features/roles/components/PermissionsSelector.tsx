@@ -60,6 +60,8 @@ const PERMISSION_GROUPS: Record<string, string[]> = {
     'manage_sales_goals',
     'read_all_advisors_tracking',
     'read_commercial_dashboard',
+    'read_product_sales_dashboard',
+    'export_product_sales_dashboard',
   ],
 
   // Órdenes

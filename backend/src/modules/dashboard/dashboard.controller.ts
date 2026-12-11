@@ -8,6 +8,8 @@ import { FinancialQueryDto } from './dto/financial-query.dto';
 import { CommercialQueryDto } from './dto/commercial-query.dto';
 import { CommercialDashboardService } from './commercial-dashboard.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { ProductSalesQueryDto } from './dto/product-sales-query.dto';
+import { ProductSalesService } from './product-sales.service';
 
 @ApiTags('dashboard')
 @ApiBearerAuth('JWT-auth')
@@ -17,6 +19,7 @@ export class DashboardController {
   constructor(
     private readonly service: DashboardService,
     private readonly commercialService: CommercialDashboardService,
+    private readonly productSalesService: ProductSalesService,
   ) {}
 
   @Get('financial')
@@ -39,5 +42,20 @@ export class DashboardController {
     @CurrentUser('id') userId: string,
   ) {
     return this.commercialService.getCommercialDashboard(query, userId);
+  }
+
+  @Get('product-sales')
+  @RequirePermissions('read_product_sales_dashboard')
+  @ApiOperation({
+    summary:
+      'Productos más vendidos: venta sin IVA por producto, área y mes, con filtros de asesor, área, categoría y borradores',
+  })
+  @ApiResponse({ status: 200, description: 'Ranking de productos del período' })
+  @ApiResponse({ status: 403, description: 'Sin permiso para ver a otro asesor' })
+  getProductSales(
+    @Query() query: ProductSalesQueryDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.productSalesService.getProductSales(query, userId);
   }
 }

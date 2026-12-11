@@ -293,6 +293,8 @@ export const PERMISSION_LABELS: Record<string, string> = {
   manage_sales_goals: 'Gestionar Metas de Ventas',
   read_all_advisors_tracking: 'Ver el Seguimiento de OP de todos los asesores',
   read_commercial_dashboard: 'Ver el Tablero Comercial',
+  read_product_sales_dashboard: 'Ver Productos más vendidos',
+  export_product_sales_dashboard: 'Exportar Productos más vendidos a Excel',
 };
 
 /**

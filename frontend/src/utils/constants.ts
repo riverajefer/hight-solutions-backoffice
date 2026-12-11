@@ -237,6 +237,8 @@ export const PERMISSIONS = {
   READ_ALL_ADVISORS_TRACKING: 'read_all_advisors_tracking',
   // Tablero Comercial
   READ_COMMERCIAL_DASHBOARD: 'read_commercial_dashboard',
+  READ_PRODUCT_SALES_DASHBOARD: 'read_product_sales_dashboard',
+  EXPORT_PRODUCT_SALES_DASHBOARD: 'export_product_sales_dashboard',
 };
 
 export const ROUTES = {
@@ -385,6 +387,7 @@ export const ROUTES = {
   // Ventas por Asesor
   SALES_BY_ADVISOR: '/ventas-por-asesor',
   COMMERCIAL_DASHBOARD: '/tablero-comercial',
+  PRODUCT_SALES_DASHBOARD: '/productos-mas-vendidos',
   SALES_BY_ADVISOR_DETAIL: '/ventas-por-asesor/:advisorId',
 };
 

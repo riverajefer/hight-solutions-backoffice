@@ -4,6 +4,8 @@ import {
   CommercialQueryParams,
   FinancialDashboardResponse,
   FinancialQueryParams,
+  ProductSalesQueryParams,
+  ProductSalesResponse,
 } from '../types/dashboard.types';
 
 export const dashboardApi = {
@@ -14,6 +16,11 @@ export const dashboardApi = {
 
   getCommercial: async (params?: CommercialQueryParams): Promise<CommercialDashboardResponse> => {
     const { data } = await axiosInstance.get('/dashboard/commercial', { params });
+    return data;
+  },
+
+  getProductSales: async (params?: ProductSalesQueryParams): Promise<ProductSalesResponse> => {
+    const { data } = await axiosInstance.get('/dashboard/product-sales', { params });
     return data;
   },
 };

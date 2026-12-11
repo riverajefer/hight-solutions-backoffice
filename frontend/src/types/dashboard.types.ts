@@ -188,3 +188,70 @@ export interface CommercialDashboardResponse {
   /** Últimos 12 meses; no sigue el periodo elegido. */
   monthlyTrend: CommercialTrendPoint[];
 }
+
+// ---------------------------------------------------------------------------
+// Productos más vendidos
+// ---------------------------------------------------------------------------
+
+export interface ProductSalesQueryParams {
+  dateFrom?: string;
+  dateTo?: string;
+  advisorId?: string;
+  productionAreaId?: string;
+  categoryId?: string;
+  includeDrafts?: boolean;
+}
+
+export interface ProductSalesAdvisor {
+  advisorId: string;
+  name: string;
+  amount: number;
+  orders: number;
+}
+
+export interface ProductSalesRow {
+  /** `null` para los ítems sin producto del catálogo. */
+  productId: string | null;
+  name: string;
+  categoryName: string | null;
+  /** Unidad de precio legible, o `null` si el catálogo no trae una. */
+  unit: string | null;
+  /** Venta sin IVA, descuento repartido y anulaciones parciales restadas. */
+  amount: number;
+  orders: number;
+  lines: number;
+  quantity: number;
+  advisors: ProductSalesAdvisor[];
+}
+
+export interface ProductSalesArea {
+  areaId: string | null;
+  name: string;
+  amount: number;
+  lines: number;
+}
+
+export interface ProductSalesOption {
+  id: string;
+  name: string;
+}
+
+export interface ProductSalesResponse {
+  period: { dateFrom: string; dateTo: string; requestedFrom: string; clamped: boolean };
+  dataStart: string;
+  scopedToOwn: boolean;
+  advisorId: string | null;
+  filters: { productionAreaId: string | null; categoryId: string | null; includeDrafts: boolean };
+  totals: { amount: number; orders: number; lines: number; products: number };
+  products: ProductSalesRow[];
+  areas: ProductSalesArea[];
+  monthly: {
+    months: string[];
+    series: Array<{ productId: string | null; name: string; values: number[] }>;
+  };
+  options: {
+    advisors: ProductSalesOption[];
+    areas: ProductSalesOption[];
+    categories: ProductSalesOption[];
+  };
+}

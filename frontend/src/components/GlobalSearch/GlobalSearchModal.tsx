@@ -26,6 +26,7 @@ import FactoryIcon from '@mui/icons-material/Factory';
 import DescriptionIcon from '@mui/icons-material/Description';
 import PaymentOutlinedIcon from '@mui/icons-material/PaymentOutlined';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import LeaderboardIcon from '@mui/icons-material/Leaderboard';
 import ChangeCircleIcon from '@mui/icons-material/ChangeCircle';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
 import HistoryIcon from '@mui/icons-material/History';
@@ -82,6 +83,7 @@ const ICON_MAP: Record<string, React.ReactElement> = {
   Description: <DescriptionIcon fontSize="small" />,
   PaymentOutlined: <PaymentOutlinedIcon fontSize="small" />,
   TrendingUp: <TrendingUpIcon fontSize="small" />,
+  Leaderboard: <LeaderboardIcon fontSize="small" />,
   ChangeCircle: <ChangeCircleIcon fontSize="small" />,
   PointOfSale: <PointOfSaleIcon fontSize="small" />,
   History: <HistoryIcon fontSize="small" />,
