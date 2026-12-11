@@ -32,7 +32,10 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import AllInboxIcon from '@mui/icons-material/AllInbox';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { GridRenderCellParams } from '@mui/x-data-grid';
+import { useSnackbar } from 'notistack';
+import { LoadingButton } from '../../../components/common/LoadingButton';
 import { PageHeader } from '../../../components/common/PageHeader';
 import { LoadingSpinner } from '../../../components/common/LoadingSpinner';
 import { DataTable } from '../../../components/common/DataTable';
@@ -123,6 +126,22 @@ const ClientDetailPage: React.FC = () => {
   const { data: client, isLoading, error } = useClient(id || '');
   const { data: stats, isLoading: statsLoading } = useClientStats(id || '');
   const [orderFilter, setOrderFilter] = React.useState<'all' | 'pending' | 'paid'>('all');
+  const [exporting, setExporting] = React.useState(false);
+  const { enqueueSnackbar } = useSnackbar();
+
+  const handleExport = async () => {
+    if (!client) return;
+    setExporting(true);
+    try {
+      // Carga diferida: `xlsx` solo se descarga cuando alguien exporta.
+      const { exportClientStatement } = await import('../utils/exportClientStatement');
+      exportClientStatement(client, stats);
+    } catch {
+      enqueueSnackbar('No se pudo generar el Excel del cliente', { variant: 'error' });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const filteredOrders = React.useMemo(() => {
     const orders = stats?.orders ?? [];
@@ -290,6 +309,17 @@ const ClientDetailPage: React.FC = () => {
                         }
                       />
                     )}
+                  <LoadingButton
+                    variant='outlined'
+                    size='small'
+                    startIcon={<FileDownloadIcon />}
+                    loading={exporting}
+                    disabled={statsLoading}
+                    tooltip='Descargar la información del cliente y su historial de OPs en Excel'
+                    onClick={handleExport}
+                  >
+                    Exportar Excel
+                  </LoadingButton>
                   {hasPermission(PERMISSIONS.UPDATE_CLIENTS) && (
                     <Button
                       variant='outlined'
