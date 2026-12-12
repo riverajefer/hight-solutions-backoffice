@@ -26,6 +26,7 @@ const MachinesListPage = lazyWithRetry(() => import('../features/machines/pages/
 const ProductionPlantPage = lazyWithRetry(() => import('../features/work-orders/pages/ProductionPlantPage'));
 const ProductivityReportPage = lazyWithRetry(() => import('../features/work-orders/pages/ProductivityReportPage'));
 const CommercialDashboardPage = lazyWithRetry(() => import('../features/dashboard/pages/CommercialDashboardPage'));
+const ProductSalesDashboardPage = lazyWithRetry(() => import('../features/dashboard/pages/ProductSalesDashboardPage'));
 const ManualsPage = lazyWithRetry(() => import('../features/manuals/pages/ManualsPage'));
 const CargosListPage = lazyWithRetry(() => import('../features/cargos/pages/CargosListPage'));
 const CargoFormPage = lazyWithRetry(() => import('../features/cargos/pages/CargoFormPage'));
@@ -1778,6 +1779,19 @@ const RoutesConfig: FC = () => {
               <MainLayout>
                 <PermissionGuard permission={PERMISSIONS.READ_COMMERCIAL_DASHBOARD}>
                   <CommercialDashboardPage />
+                </PermissionGuard>
+              </MainLayout>
+            </AuthGuard>
+          }
+        />
+
+        <Route
+          path={PATHS.PRODUCT_SALES_DASHBOARD}
+          element={
+            <AuthGuard>
+              <MainLayout>
+                <PermissionGuard permission={PERMISSIONS.READ_PRODUCT_SALES_DASHBOARD}>
+                  <ProductSalesDashboardPage />
                 </PermissionGuard>
               </MainLayout>
             </AuthGuard>

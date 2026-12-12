@@ -41,6 +41,7 @@ import EngineeringIcon from '@mui/icons-material/Engineering';
 import PrecisionManufacturingIcon from '@mui/icons-material/PrecisionManufacturing';
 import InsightsIcon from '@mui/icons-material/Insights';
 import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard';
+import LeaderboardIcon from '@mui/icons-material/Leaderboard';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
@@ -167,6 +168,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, collapsed = fal
           permission: PERMISSIONS.READ_COMMERCIAL_DASHBOARD,
         },
         {
+          label: 'Productos más vendidos',
+          icon: <LeaderboardIcon />,
+          path: ROUTES.PRODUCT_SALES_DASHBOARD,
+          permission: PERMISSIONS.READ_PRODUCT_SALES_DASHBOARD,
+        },
+        {
           label: 'Pipeline de Ventas',
           icon: <TrendingUpIcon />,
           path: ROUTES.PROSPECTS,
@@ -280,6 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose, collapsed = fal
         PERMISSIONS.READ_DTF,
         PERMISSIONS.READ_SALES_BY_ADVISOR,
         PERMISSIONS.READ_COMMERCIAL_DASHBOARD,
+        PERMISSIONS.READ_PRODUCT_SALES_DASHBOARD,
       ],
     },
     {

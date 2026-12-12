@@ -27,7 +27,7 @@ export const EMPTY_WITHHOLDINGS: WithholdingsValue = {
 };
 
 export const RETEFUENTE_OPTIONS = ['2.5', '3.5', '4.0'] as const;
-export const RETEICA_OPTIONS = ['0.414', '0.692', '0.966', '1.104'] as const;
+export const RETEICA_OPTIONS = ['0.414', '0.692', '1', '1.104'] as const;
 export const RETEIVA_OPTIONS = ['15'] as const;
 
 /** Porcentajes efectivos (19 = 19%), ya resueltos el «Otro» y el check apagado. */

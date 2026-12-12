@@ -18,11 +18,12 @@ export const DTF_STATUS_LABELS: Record<DtfStatus, string> = {
  * que el cliente dejó en otras OPs sobrepagadas. Se consume al convertir la DTF
  * en OP, así que solo se ofrece cuando el cliente tiene saldo disponible.
  */
-export type DtfPaymentMethod = 'CASH' | 'TRANSFER' | 'CREDIT_BALANCE';
+export type DtfPaymentMethod = 'CASH' | 'TRANSFER' | 'CARD' | 'CREDIT_BALANCE';
 
 export const DTF_PAYMENT_METHOD_LABELS: Record<DtfPaymentMethod, string> = {
   CASH: 'Efectivo',
   TRANSFER: 'Transferencia',
+  CARD: 'Tarjeta de crédito',
   CREDIT_BALANCE: 'Saldo a favor',
 };
 

@@ -47,6 +47,10 @@ export const permissionGroups: PermissionGroup[] = [
         name: 'export_sales_by_advisor',
         description: 'Exportar ventas por asesor a Excel',
       },
+      {
+        name: 'export_product_sales_dashboard',
+        description: 'Exportar Productos más vendidos a Excel',
+      },
       { name: 'export_dtf', description: 'Exportar registros DTF a Excel' },
     ],
   },
@@ -320,6 +324,11 @@ export const permissionGroups: PermissionGroup[] = [
         name: 'read_commercial_dashboard',
         description:
           'Ver el Tablero Comercial (cotizaciones, conversión, ventas, cartera y metas). Sin «ver todos los asesores» solo muestra las cifras propias',
+      },
+      {
+        name: 'read_product_sales_dashboard',
+        description:
+          'Ver el tablero de Productos más vendidos (venta por producto, área y mes). Sin «ver todos los asesores» solo muestra las ventas propias',
       },
     ],
   },
