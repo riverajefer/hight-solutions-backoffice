@@ -152,6 +152,7 @@ export const PATHS = {
   // Ventas por Asesor
   SALES_BY_ADVISOR: '/ventas-por-asesor',
   COMMERCIAL_DASHBOARD: '/tablero-comercial',
+  PRODUCT_SALES_DASHBOARD: '/productos-mas-vendidos',
   SALES_BY_ADVISOR_DETAIL: '/ventas-por-asesor/:advisorId',
 };
 
