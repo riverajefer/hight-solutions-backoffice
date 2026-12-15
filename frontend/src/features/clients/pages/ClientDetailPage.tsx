@@ -309,17 +309,20 @@ const ClientDetailPage: React.FC = () => {
                         }
                       />
                     )}
-                  <LoadingButton
-                    variant='outlined'
-                    size='small'
-                    startIcon={<FileDownloadIcon />}
-                    loading={exporting}
-                    disabled={statsLoading}
-                    tooltip='Descargar la información del cliente y su historial de OPs en Excel'
-                    onClick={handleExport}
-                  >
-                    Exportar Excel
-                  </LoadingButton>
+                  {/* Mismo permiso que la exportación del listado de clientes. */}
+                  {hasPermission(PERMISSIONS.EXPORT_CLIENTS) && (
+                    <LoadingButton
+                      variant='outlined'
+                      size='small'
+                      startIcon={<FileDownloadIcon />}
+                      loading={exporting}
+                      disabled={statsLoading}
+                      tooltip='Descargar la información del cliente y su historial de OPs en Excel'
+                      onClick={handleExport}
+                    >
+                      Exportar Excel
+                    </LoadingButton>
+                  )}
                   {hasPermission(PERMISSIONS.UPDATE_CLIENTS) && (
                     <Button
                       variant='outlined'
