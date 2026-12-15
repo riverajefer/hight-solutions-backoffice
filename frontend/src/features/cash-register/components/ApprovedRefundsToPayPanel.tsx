@@ -33,6 +33,8 @@ import {
   useExecuteRefundRequest,
 } from '../../orders/hooks/useRefundRequests';
 import type { RefundRequest } from '../../../types/refund-request.types';
+import { CancelRefundAuthorizationDialog } from '../../orders/components/CancelRefundAuthorizationDialog';
+import { useAuthStore } from '../../../store/authStore';
 import { useSingleFlight } from '../../../hooks/useSingleFlight';
 import { storageApi } from '../../../api/storage.api';
 import { PAYMENT_METHOD_LABELS } from '../../../utils/paymentMethods';
@@ -80,6 +82,10 @@ const ApprovedRefundsToPayPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({
   const executeMutation = useExecuteRefundRequest();
 
   const [payTarget, setPayTarget] = useState<RefundRequest | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<RefundRequest | null>(null);
+  // Cancelar es de gerencia, no de Caja: Caja solo ve el botón si además
+  // tiene permiso de autorizar devoluciones.
+  const canCancel = useAuthStore((s) => s.permissions.includes('approve_refunds'));
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -325,16 +331,28 @@ const ApprovedRefundsToPayPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({
                       )}
                     </Box>
 
-                    <Button
-                      variant='contained'
-                      color='warning'
-                      size='small'
-                      startIcon={<PaymentsIcon />}
-                      onClick={() => setPayTarget(req)}
-                      sx={{ minWidth: 120, fontSize: '0.75rem', flexShrink: 0 }}
-                    >
-                      Pagar
-                    </Button>
+                    <Stack spacing={0.5} sx={{ flexShrink: 0 }}>
+                      <Button
+                        variant='contained'
+                        color='warning'
+                        size='small'
+                        startIcon={<PaymentsIcon />}
+                        onClick={() => setPayTarget(req)}
+                        sx={{ minWidth: 120, fontSize: '0.75rem' }}
+                      >
+                        Pagar
+                      </Button>
+                      {canCancel && (
+                        <Button
+                          color='error'
+                          size='small'
+                          onClick={() => setCancelTarget(req)}
+                          sx={{ fontSize: '0.7rem' }}
+                        >
+                          Cancelar
+                        </Button>
+                      )}
+                    </Stack>
                   </Box>
                 </Box>
               );
@@ -342,6 +360,16 @@ const ApprovedRefundsToPayPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({
           </Stack>
         </CardContent>
       </Card>
+
+      {cancelTarget && (
+        <CancelRefundAuthorizationDialog
+          open
+          onClose={() => setCancelTarget(null)}
+          refundId={cancelTarget.id}
+          refundAmount={cancelTarget.refundAmount}
+          orderNumber={cancelTarget.order?.orderNumber}
+        />
+      )}
 
       <Dialog
         open={!!payTarget}

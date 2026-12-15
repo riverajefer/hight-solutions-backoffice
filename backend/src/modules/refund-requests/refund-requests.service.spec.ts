@@ -1461,4 +1461,137 @@ describe('RefundRequestsService', () => {
       });
     });
   });
+
+  describe('cancelAuthorization', () => {
+    const userId = 'gerente-2';
+    const requestId = 'req-1';
+    const motivo = { reviewNotes: 'El cliente sí esperó y se llevó el trabajo' };
+
+    beforeEach(() => {
+      prisma.user.findUnique.mockResolvedValue(revisorConPermiso());
+      prisma.refundRequest.updateMany.mockResolvedValue({ count: 1 });
+      prisma.refundRequest.findUnique.mockResolvedValue({ id: requestId });
+    });
+
+    const autorizada = () =>
+      aprobada({
+        reviewedById: 'gerente-1',
+        reviewedAt: new Date('2026-12-14T21:26:14Z'),
+        reviewedBy: { id: 'gerente-1', firstName: 'GERENCIA', lastName: 'HIGH' },
+      });
+
+    it('cierra como rechazada una devolución autorizada que no se ha pagado', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(autorizada());
+
+      await service.cancelAuthorization(requestId, userId, motivo);
+
+      expect(prisma.refundRequest.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: requestId,
+          status: EditRequestStatus.APPROVED,
+          executedAt: null,
+        },
+        data: expect.objectContaining({
+          status: EditRequestStatus.REJECTED,
+          reviewedById: userId,
+        }),
+      });
+    });
+
+    it('deja en la nota quién la había autorizado y el motivo', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(autorizada());
+
+      await service.cancelAuthorization(requestId, userId, motivo);
+
+      const { reviewNotes } =
+        prisma.refundRequest.updateMany.mock.calls[0][0].data;
+      expect(reviewNotes).toContain('GERENCIA HIGH');
+      expect(reviewNotes).toContain('14/12/2026');
+      expect(reviewNotes).toContain(motivo.reviewNotes);
+    });
+
+    it('no mueve dinero ni toca la orden', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(autorizada());
+
+      await service.cancelAuthorization(requestId, userId, motivo);
+
+      expect(prisma.cashMovement.create).not.toHaveBeenCalled();
+      expect(prisma.order.update).not.toHaveBeenCalled();
+    });
+
+    it('avisa a quien la pidió y a Caja que ya no debe pagarla', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(autorizada());
+
+      await service.cancelAuthorization(requestId, userId, motivo);
+
+      expect(notifications.create).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'u1', title: 'Devolución cancelada' }),
+      );
+      expect(notifications.notifyUsersWithPermission).toHaveBeenCalledWith(
+        'execute_refunds',
+        expect.objectContaining({ title: 'Devolución cancelada' }),
+      );
+      expect(wsGateway.emitApprovalUpdated).toHaveBeenCalled();
+    });
+
+    it('no cancela una devolución ya pagada', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(
+        aprobada({ executedAt: new Date() }),
+      );
+
+      await expect(
+        service.cancelAuthorization(requestId, userId, motivo),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.refundRequest.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('si Caja la pagó en el mismo instante, gana el pago', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(autorizada());
+      prisma.refundRequest.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.cancelAuthorization(requestId, userId, motivo),
+      ).rejects.toThrow(ConflictException);
+      expect(notifications.create).not.toHaveBeenCalled();
+    });
+
+    it('solo cancela solicitudes autorizadas', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.cancelAuthorization(requestId, userId, motivo),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('exige el permiso de autorizar devoluciones', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(autorizada());
+      prisma.user.findUnique.mockResolvedValue({ role: { permissions: [] } });
+
+      await expect(
+        service.cancelAuthorization(requestId, userId, motivo),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('al pagar, Caja exige que la autorización siga vigente', async () => {
+      prisma.$transaction.mockImplementation((fn: any) => fn(prisma));
+      prisma.cashSession.findMany.mockResolvedValue([
+        { id: 'session-1', cashRegisterId: 'cr-1' },
+      ]);
+      prisma.refundRequest.findFirst.mockResolvedValue(aprobada());
+      prisma.refundRequest.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.execute(requestId, 'cajero-1')).rejects.toThrow(
+        ConflictException,
+      );
+      expect(prisma.refundRequest.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: EditRequestStatus.APPROVED,
+            executedAt: null,
+          }),
+        }),
+      );
+      expect(prisma.cashMovement.create).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -1018,8 +1018,14 @@ export class RefundRequestsService
     const updated = await this.prisma.$transaction(async (tx) => {
       // El WHERE lleva la condición de no-ejecutada: aprobar dos veces movería
       // el dinero dos veces, y el `findFirst` de arriba no cierra esa carrera.
+      // También exige que siga aprobada: gerencia pudo cancelar la
+      // autorización entre la lectura de arriba y este punto.
       const claimed = await tx.refundRequest.updateMany({
-        where: { id: requestId, executedAt: null },
+        where: {
+          id: requestId,
+          status: EditRequestStatus.APPROVED,
+          executedAt: null,
+        },
         data: { executedAt: new Date(), executedById: executorId },
       });
 
@@ -1209,6 +1215,116 @@ export class RefundRequestsService
       relatedId: request.orderId,
       relatedType: 'Order',
     });
+
+    this.wsEventsGateway.emitApprovalUpdated({
+      id: requestId,
+      status: 'REJECTED',
+      orderId: request.orderId,
+    });
+
+    return this.prisma.refundRequest.findUnique({
+      where: { id: requestId },
+      include: {
+        requestedBy: { select: USER_SELECT },
+        reviewedBy: { select: USER_SELECT },
+        order: { select: ORDER_SELECT },
+        items: ITEMS_SELECT,
+      },
+    });
+  }
+
+  /**
+   * Cancelar una devolución que gerencia ya autorizó pero que Caja todavía no
+   * ha pagado. Caso típico: el cliente pidió la plata por demora, al final
+   * esperó y se llevó el trabajo. Mientras no haya salido dinero no hay nada
+   * que reversar: la solicitud se cierra como rechazada y la OP queda intacta.
+   *
+   * Una vez pagada ya no se cancela por aquí: el dinero salió de la caja y
+   * deshacerlo es otro acto (un ingreso nuevo).
+   *
+   * No aplica la regla de no autorrevisión: cancelar solo impide que salga
+   * dinero, nunca lo mueve.
+   */
+  async cancelAuthorization(
+    requestId: string,
+    userId: string,
+    dto: RejectRefundRequestDto,
+  ) {
+    const request = await this.prisma.refundRequest.findFirst({
+      where: { id: requestId, status: EditRequestStatus.APPROVED },
+      include: {
+        requestedBy: { select: USER_SELECT },
+        reviewedBy: { select: USER_SELECT },
+        order: { select: { id: true, orderNumber: true } },
+      },
+    });
+
+    if (!request) {
+      throw new NotFoundException(
+        'Solicitud no encontrada o no está autorizada',
+      );
+    }
+
+    if (request.executedAt) {
+      throw new ConflictException(
+        'Esta devolución ya fue pagada: no se puede cancelar',
+      );
+    }
+
+    await this.validateReviewerPermission(userId);
+
+    // Quien la había autorizado se pierde al reescribir `reviewedBy`, así que
+    // queda en la nota para poder explicar la historia después.
+    const approver = request.reviewedBy
+      ? `${request.reviewedBy.firstName} ${request.reviewedBy.lastName}`.trim()
+      : 'gerencia';
+    const approvedOn = request.reviewedAt
+      ? ` el ${request.reviewedAt.toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}`
+      : '';
+    const reviewNotes = `Autorización cancelada antes del pago (la había autorizado ${approver}${approvedOn}). Motivo: ${dto.reviewNotes.trim()}`;
+
+    // El WHERE repite la condición de no-pagada: si Caja ejecuta al mismo
+    // tiempo, gana uno solo.
+    const cancelled = await this.prisma.refundRequest.updateMany({
+      where: {
+        id: requestId,
+        status: EditRequestStatus.APPROVED,
+        executedAt: null,
+      },
+      data: {
+        status: EditRequestStatus.REJECTED,
+        reviewedById: userId,
+        reviewedAt: new Date(),
+        reviewNotes,
+      },
+    });
+
+    if (cancelled.count === 0) {
+      throw new ConflictException(
+        'Esta devolución ya fue pagada o cancelada: no se puede cancelar',
+      );
+    }
+
+    await this.notificationsService.create({
+      userId: request.requestedById,
+      type: NotificationType.REFUND_REQUEST_REJECTED,
+      title: 'Devolución cancelada',
+      message: `Se canceló la devolución autorizada de la orden ${request.order.orderNumber}. Motivo: ${dto.reviewNotes.trim()}`,
+      relatedId: request.orderId,
+      relatedType: 'Order',
+    });
+
+    // Caja la tenía en su bandeja de pagos: que sepa que ya no debe pagarla.
+    await this.notificationsService.notifyUsersWithPermission(
+      'execute_refunds',
+      {
+        type: NotificationType.REFUND_REQUEST_REJECTED,
+        title: 'Devolución cancelada',
+        message: `La devolución de $${Number(request.refundAmount).toLocaleString('es-CO')} de la orden ${request.order.orderNumber} se canceló: ya no se debe pagar.`,
+        relatedId: request.orderId,
+        relatedType: 'Order',
+      },
+    );
 
     this.wsEventsGateway.emitApprovalUpdated({
       id: requestId,
