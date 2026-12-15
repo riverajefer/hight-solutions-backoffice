@@ -102,6 +102,17 @@ export const refundRequestsApi = {
   },
 
   /**
+   * Cancelar una devolución autorizada que Caja aún no ha pagado
+   */
+  cancelAuthorization: async (id: string, dto: RejectRefundRequestDto) => {
+    const { data } = await axiosInstance.put<RefundRequest>(
+      `/refund-requests/${id}/cancel-authorization`,
+      dto,
+    );
+    return data;
+  },
+
+  /**
    * Rechazar solicitud
    */
   reject: async (id: string, dto: RejectRefundRequestDto) => {

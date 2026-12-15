@@ -187,3 +187,33 @@ export const useRejectRefundRequest = () => {
     },
   });
 };
+
+/**
+ * Cancelar una devolución que gerencia autorizó pero Caja no ha pagado (p. ej.
+ * el cliente al final esperó el trabajo). No mueve dinero.
+ */
+export const useCancelRefundAuthorization = () => {
+  const queryClient = useQueryClient();
+  const { enqueueSnackbar } = useSnackbar();
+
+  return useMutation({
+    mutationFn: ({ id, dto }: { id: string; dto: RejectRefundRequestDto }) =>
+      refundRequestsApi.cancelAuthorization(id, dto),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: refundRequestsKeys.all });
+      if (data?.orderId) {
+        queryClient.invalidateQueries({
+          queryKey: ordersKeys.detail(data.orderId),
+        });
+      }
+      enqueueSnackbar('Devolución cancelada. Caja ya no debe pagarla.', {
+        variant: 'info',
+      });
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message || 'Error al cancelar la devolución';
+      enqueueSnackbar(message, { variant: 'error' });
+    },
+  });
+};
