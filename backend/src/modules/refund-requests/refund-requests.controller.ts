@@ -128,6 +128,24 @@ export class RefundRequestsController {
     return this.service.execute(id, executorId, dto);
   }
 
+  @Put(':id/cancel-authorization')
+  @RequirePermissions('approve_refunds')
+  @ApiOperation({
+    summary:
+      'Cancelar una devolución autorizada que Caja aún no ha pagado. No mueve dinero',
+  })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 200, description: 'Autorización cancelada' })
+  @ApiResponse({ status: 404, description: 'La solicitud no está autorizada' })
+  @ApiResponse({ status: 409, description: 'La devolución ya fue pagada' })
+  async cancelAuthorization(
+    @Param('id') id: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: RejectRefundRequestDto,
+  ) {
+    return this.service.cancelAuthorization(id, userId, dto);
+  }
+
   @Put(':id/reject')
   @RequirePermissions('approve_refunds')
   @ApiOperation({ summary: 'Rechazar devolución' })

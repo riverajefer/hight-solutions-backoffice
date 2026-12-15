@@ -101,6 +101,7 @@ import {
   ToolbarButton,
   RefundRequestDialog,
   PartialAnnulmentDialog,
+  CancelRefundAuthorizationDialog,
 } from '../components';
 import { generateOrderPdf } from '../utils/generateOrderPdf';
 import { getPendingAdvanceInfo } from '../utils/pendingAdvance';
@@ -268,6 +269,7 @@ export const OrderDetailPage: React.FC = () => {
   };
   const [discountDialogOpen, setDiscountDialogOpen] = useState(false);
   const [refundDialogOpen, setRefundDialogOpen] = useState(false);
+  const [cancelRefundOpen, setCancelRefundOpen] = useState(false);
   const [partialAnnulmentOpen, setPartialAnnulmentOpen] = useState(false);
   const [tabValue, setTabValue] = useState(0);
   const [paymentData, setPaymentData] = useState<CreatePaymentDto>({
@@ -1194,7 +1196,22 @@ export const OrderDetailPage: React.FC = () => {
         </Alert>
       )}
       {authorizedRefund && (
-        <Alert severity='info' icon={<HourglassEmptyIcon />} sx={{ mt: 2 }}>
+        <Alert
+          severity='info'
+          icon={<HourglassEmptyIcon />}
+          sx={{ mt: 2 }}
+          action={
+            permissions.includes('approve_refunds') ? (
+              <Button
+                color='inherit'
+                size='small'
+                onClick={() => setCancelRefundOpen(true)}
+              >
+                Cancelar devolución
+              </Button>
+            ) : undefined
+          }
+        >
           <strong>Devolución autorizada, pendiente de pago.</strong> Gerencia
           aprobó devolver {formatCurrency(authorizedRefund.refundAmount)}. Caja
           debe registrar el pago para que el dinero salga.
@@ -3629,6 +3646,16 @@ export const OrderDetailPage: React.FC = () => {
         onApply={handleApplyDiscount}
         maxAmount={parseFloat(order.subtotal) + parseFloat(order.tax)}
       />
+
+      {authorizedRefund && (
+        <CancelRefundAuthorizationDialog
+          open={cancelRefundOpen}
+          onClose={() => setCancelRefundOpen(false)}
+          refundId={authorizedRefund.id}
+          refundAmount={authorizedRefund.refundAmount}
+          orderNumber={order.orderNumber}
+        />
+      )}
 
       {/* Dialog: Registrar Devolución */}
       <RefundRequestDialog
