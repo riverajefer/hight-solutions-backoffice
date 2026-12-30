@@ -27,8 +27,20 @@ export const EMPTY_WITHHOLDINGS: WithholdingsValue = {
 };
 
 export const RETEFUENTE_OPTIONS = ['2.5', '3.5', '4.0'] as const;
-export const RETEICA_OPTIONS = ['0.414', '0.692', '1', '1.104'] as const;
+/** En porcentaje: 0.966 = 9,66 x 1000; 1 = 10 x 1000 (rige desde 2027). */
+export const RETEICA_OPTIONS = ['0.414', '0.692', '0.966', '1', '1.104'] as const;
 export const RETEIVA_OPTIONS = ['15'] as const;
+
+/**
+ * Tasa guardada (0.01104) a porcentaje (1.104). Se redondea porque
+ * 0.01104 * 100 da 1.1039999999999999 en coma flotante: ese número termina
+ * impreso en la etiqueta y no coincide con ninguna opción del select.
+ */
+export function rateToPercentage(rate: string | number | null | undefined): number {
+  const parsed = Number(rate ?? 0);
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.round(parsed * 100 * 1e4) / 1e4;
+}
 
 /** Porcentajes efectivos (19 = 19%), ya resueltos el «Otro» y el check apagado. */
 export interface WithholdingPercentages {
@@ -60,17 +72,9 @@ export function withholdingsFromRates(rates: {
   reteICARate?: string | number | null;
   reteIVARate?: string | number | null;
 }): WithholdingsValue {
-  const toPct = (rate: string | number | null | undefined): number => {
-    const parsed = Number(rate ?? 0);
-    if (!Number.isFinite(parsed)) return 0;
-    // 0.035 * 100 da 3.5000000000000004 en coma flotante y ese número termina
-    // impreso en la etiqueta de la retención.
-    return Math.round(parsed * 100 * 1e4) / 1e4;
-  };
-
-  const retefuentePct = toPct(rates.retefuenteRate);
-  const reteICAPct = toPct(rates.reteICARate);
-  const reteIVAPct = toPct(rates.reteIVARate);
+  const retefuentePct = rateToPercentage(rates.retefuenteRate);
+  const reteICAPct = rateToPercentage(rates.reteICARate);
+  const reteIVAPct = rateToPercentage(rates.reteIVARate);
 
   if (retefuentePct === 0 && reteICAPct === 0 && reteIVAPct === 0) {
     return { ...EMPTY_WITHHOLDINGS };
