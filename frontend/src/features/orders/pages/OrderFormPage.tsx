@@ -61,6 +61,7 @@ import { storageApi } from '../../../api/storage.api';
 import { useQueryClient } from '@tanstack/react-query';
 import { applyColombianRounding, roundToWholePeso } from '../../../utils/formatters';
 import { paymentMethodLabel, requiresZeroAmount } from '../../../utils/paymentMethods';
+import { RETEICA_OPTIONS, rateToPercentage } from '../../../utils/withholdings';
 
 // ============================================================
 // VALIDATION SCHEMA
@@ -631,7 +632,7 @@ export const OrderFormPage: React.FC = () => {
           setValue('retefuenteCustom', pct.toString());
         }
       }
-      if (currentReteICARate > 0) setValue('reteICA', (currentReteICARate * 100).toString());
+      if (currentReteICARate > 0) setValue('reteICA', rateToPercentage(currentReteICARate).toString());
       if (currentReteIVARate > 0) setValue('reteIVA', (currentReteIVARate * 100).toString());
 
       const firstPayment = order.payments && order.payments.length > 0 ? order.payments[0] : null;
@@ -1342,10 +1343,11 @@ export const OrderFormPage: React.FC = () => {
                       disabled={!isClientSelected}
                     >
                       <MenuItem value="">Sin seleccionar</MenuItem>
-                      <MenuItem value="0.414">0.414%</MenuItem>
-                      <MenuItem value="0.692">0.692%</MenuItem>
-                      <MenuItem value="1">1%</MenuItem>
-                      <MenuItem value="1.104">1.104%</MenuItem>
+                      {RETEICA_OPTIONS.map((opt) => (
+                        <MenuItem key={opt} value={opt}>
+                          {opt}%
+                        </MenuItem>
+                      ))}
                     </TextField>
                   )}
                 />

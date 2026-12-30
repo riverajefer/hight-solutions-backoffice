@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EMPTY_WITHHOLDINGS,
+  RETEICA_OPTIONS,
   allocateExpenseTotalToItems,
   computeExpenseTotals,
   getWithholdingPercentages,
@@ -31,6 +32,15 @@ describe('getWithholdingPercentages', () => {
 
     expect(pct.retefuente).toBe(1.5);
   });
+});
+
+describe('RETEICA_OPTIONS', () => {
+  it.each(['0.00414', '0.00692', '0.00966', '0.01', '0.01104'])(
+    'la tasa guardada %s coincide con una opción de la lista',
+    (rate) => {
+      expect(RETEICA_OPTIONS).toContain(withholdingsFromRates({ reteICARate: rate }).reteICA);
+    },
+  );
 });
 
 describe('withholdingsFromRates', () => {
